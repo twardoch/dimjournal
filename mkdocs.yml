@@ -3,7 +3,6 @@ site_description: Archive utility for Midjourney
 site_url: https://twardoch.github.io/dimjournal/
 repo_url: https://github.com/twardoch/dimjournal
 repo_name: twardoch/dimjournal
-
 theme:
   name: material
   palette:
@@ -26,16 +25,13 @@ theme:
     - search.suggest
     - search.highlight
     - content.code.copy
-
 nav:
   - Home: index.md
   - Installation: installation.md
   - Usage: usage.md
   - API Reference: api.md
-
 plugins:
   - search
-
 markdown_extensions:
   - admonition
   - pymdownx.highlight:

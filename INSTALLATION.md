@@ -33,6 +33,7 @@ pip install -e .[dev]
 ```
 
 This installs the package in development mode with all dependencies including:
+
 - Testing tools (pytest, pytest-cov, pytest-mock)
 - Code formatting (black, isort)
 - Linting (flake8)
@@ -48,6 +49,7 @@ This installs the package in development mode with all dependencies including:
 The project includes several Python scripts in the `scripts/` directory:
 
 #### Test Script (`scripts/test.py`)
+
 ```bash
 python scripts/test.py                 # Run full test suite
 python scripts/test.py --format        # Format code and run tests
@@ -55,17 +57,20 @@ python scripts/test.py --lint-only     # Run linting only
 ```
 
 #### Build Script (`scripts/build.py`)
+
 ```bash
 python scripts/build.py                # Build Python package
 python scripts/build.py --binary       # Build package and binary
 ```
 
 #### Release Script (`scripts/release.py`)
+
 ```bash
 python scripts/release.py v1.0.0       # Create and tag release
 ```
 
 #### Validation Script (`scripts/validate.py`)
+
 ```bash
 python scripts/validate.py             # Validate project structure
 ```
@@ -164,6 +169,7 @@ The project uses `setuptools_scm` for automatic versioning based on git tags:
 The project includes comprehensive GitHub Actions workflows:
 
 ### Automated Testing
+
 - Tests on Python 3.10, 3.11, 3.12
 - Tests on Ubuntu, Windows, and macOS
 - Code formatting checks (black, isort)
@@ -172,11 +178,13 @@ The project includes comprehensive GitHub Actions workflows:
 - Coverage reporting
 
 ### Automated Building
+
 - Python package building
 - Multi-platform binary building (Linux, Windows, macOS)
 - Binary testing
 
 ### Automated Releases
+
 - Triggered on git tag push (e.g., `v1.0.0`)
 - Publishes to PyPI automatically
 - Creates GitHub releases with binaries
@@ -209,6 +217,7 @@ pytest -m integration
 ### Test Configuration
 
 Test configuration is in `pyproject.toml`:
+
 - Coverage threshold: 80%
 - Test discovery patterns
 - Test markers for categorization
@@ -216,15 +225,18 @@ Test configuration is in `pyproject.toml`:
 ## Code Quality
 
 ### Formatting
+
 - **Black**: Code formatting with 88-character line length
 - **isort**: Import sorting and organization
 
 ### Linting
+
 - **flake8**: Python linting with configured rules
 - **bandit**: Security vulnerability scanning
 - **safety**: Known vulnerability checking
 
 ### Configuration Files
+
 - `pyproject.toml`: Main configuration for tools
 - `setup.cfg`: Package metadata and legacy tool configuration
 
@@ -233,25 +245,25 @@ Test configuration is in `pyproject.toml`:
 ### Common Issues
 
 1. **Import errors**: Ensure you've installed with `pip install -e .[dev]`
-2. **Test failures**: Check that Chrome is installed and accessible
-3. **Build errors**: Ensure all dependencies are installed
-4. **Version issues**: Check that git tags are properly formatted
+1. **Test failures**: Check that Chrome is installed and accessible
+1. **Build errors**: Ensure all dependencies are installed
+1. **Version issues**: Check that git tags are properly formatted
 
 ### Getting Help
 
 1. Check the validation script: `python scripts/validate.py`
-2. Review the GitHub Actions logs for CI failures
-3. Ensure all prerequisites are installed
-4. Check that the virtual environment is activated
+1. Review the GitHub Actions logs for CI failures
+1. Ensure all prerequisites are installed
+1. Check that the virtual environment is activated
 
 ## Contributing
 
 1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Run tests: `make test`
-5. Format code: `make format`
-6. Submit a pull request
+1. Create a feature branch
+1. Make your changes
+1. Run tests: `make test`
+1. Format code: `make format`
+1. Submit a pull request
 
 ## Additional Resources
 

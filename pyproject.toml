@@ -10,27 +10,25 @@ readme = "README.md"
 requires-python = ">=3.10"
 dynamic = ["version"]
 license = "Apache-2.0"
-authors = [
-    {name = "Adam Twardoch", email = "adam+github@twardoch.com"},
-]
+authors = [{ name = "Adam Twardoch", email = "adam+github@twardoch.com" }]
 keywords = ["midjourney", "backup", "archive", "images"]
 classifiers = [
-    "Development Status :: 4 - Beta",
-    "Programming Language :: Python",
-    "Topic :: Software Development :: Libraries :: Python Modules",
-    "License :: OSI Approved :: Apache Software License",
-    "Operating System :: OS Independent",
+  "Development Status :: 4 - Beta",
+  "Programming Language :: Python",
+  "Topic :: Software Development :: Libraries :: Python Modules",
+  "License :: OSI Approved :: Apache Software License",
+  "Operating System :: OS Independent",
 ]
 dependencies = [
-    "beautifulsoup4>=4.12.2",
-    "fire>=0.5.0",
-    "numpy>=1.25.0",
-    "Pillow>=10.0.0",
-    "pymtpng>=1.0",
-    "python-slugify>=8.0.1",
-    "selenium>=4.10.0",
-    "tqdm>=4.65.0",
-    "undetected-chromedriver>=3.5.0",
+  "beautifulsoup4>=4.12.2",
+  "fire>=0.5.0",
+  "numpy>=1.25.0",
+  "Pillow>=10.0.0",
+  "pymtpng>=1.0",
+  "python-slugify>=8.0.1",
+  "selenium>=4.10.0",
+  "tqdm>=4.65.0",
+  "undetected-chromedriver>=3.5.0",
 ]
 
 [project.urls]
@@ -42,16 +40,8 @@ Issues = "https://github.com/twardoch/dimjournal/issues"
 dimjournal = "dimjournal.__main__:cli"
 
 [project.optional-dependencies]
-test = [
-    "pytest>=8.0",
-    "pytest-cov>=6.0",
-    "pytest-mock>=3.12",
-]
-dev = [
-    "dimjournal[test]",
-    "ruff>=0.9",
-    "mypy>=1.10",
-]
+test = ["pytest>=8.0", "pytest-cov>=6.0", "pytest-mock>=3.12"]
+dev = ["dimjournal[test]", "ruff>=0.9", "mypy>=1.10"]
 
 [tool.hatch.version]
 source = "vcs"
@@ -68,11 +58,11 @@ version-file = "src/dimjournal/_version.py"
 [tool.hatch.envs.default]
 python = "3.12"
 dependencies = [
-    "pytest>=8.0",
-    "pytest-cov>=6.0",
-    "pytest-mock>=3.12",
-    "ruff>=0.9",
-    "mypy>=1.10",
+  "pytest>=8.0",
+  "pytest-cov>=6.0",
+  "pytest-mock>=3.12",
+  "ruff>=0.9",
+  "mypy>=1.10",
 ]
 
 [tool.hatch.envs.default.scripts]
@@ -98,21 +88,21 @@ ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
 module = [
-    "undetected_chromedriver",
-    "undetected_chromedriver.*",
-    "selenium",
-    "selenium.*",
-    "pymtpng",
-    "slugify",
-    "tqdm",
-    "tqdm.*",
-    "bs4",
-    "bs4.*",
-    "PIL",
-    "PIL.*",
-    "numpy",
-    "numpy.*",
-    "fire",
+  "undetected_chromedriver",
+  "undetected_chromedriver.*",
+  "selenium",
+  "selenium.*",
+  "pymtpng",
+  "slugify",
+  "tqdm",
+  "tqdm.*",
+  "bs4",
+  "bs4.*",
+  "PIL",
+  "PIL.*",
+  "numpy",
+  "numpy.*",
+  "fire",
 ]
 ignore_missing_imports = true
 
@@ -121,39 +111,28 @@ testpaths = ["tests"]
 python_files = ["test_*.py", "*_test.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = [
-    "--verbose",
-    "--tb=short",
-    "--strict-markers",
-    "--strict-config",
-]
+addopts = ["--verbose", "--tb=short", "--strict-markers", "--strict-config"]
 markers = [
-    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
-    "integration: marks tests as integration tests",
-    "unit: marks tests as unit tests",
+  "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+  "integration: marks tests as integration tests",
+  "unit: marks tests as unit tests",
 ]
 
 [tool.coverage.run]
 source = ["src"]
 branch = true
-omit = [
-    "*/tests/*",
-    "*/test_*",
-    "*/conftest.py",
-    "*/setup.py",
-    "*/__main__.py",
-]
+omit = ["*/tests/*", "*/test_*", "*/conftest.py", "*/setup.py", "*/__main__.py"]
 
 [tool.coverage.report]
 exclude_lines = [
-    "pragma: no cover",
-    "def __repr__",
-    "raise AssertionError",
-    "raise NotImplementedError",
-    "if __name__ == .__main__.:",
-    "if TYPE_CHECKING:",
-    "class .*\\(Protocol\\):",
-    "@(abc\\.)?abstractmethod",
+  "pragma: no cover",
+  "def __repr__",
+  "raise AssertionError",
+  "raise NotImplementedError",
+  "if __name__ == .__main__.:",
+  "if TYPE_CHECKING:",
+  "class .*\\(Protocol\\):",
+  "@(abc\\.)?abstractmethod",
 ]
 
 [tool.bandit]

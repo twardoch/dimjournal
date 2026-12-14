@@ -1,3 +1,3 @@
 # Contributors
 
-* Adam Twardoch <adam+github@twardoch.com>
+- Adam Twardoch <adam+github@twardoch.com>

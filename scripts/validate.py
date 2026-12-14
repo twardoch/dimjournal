@@ -3,10 +3,12 @@
 # this_file: scripts/validate.py
 Validation script for dimjournal project (without dependencies)
 """
+
 import sys
 import os
 import subprocess
 from pathlib import Path
+
 
 def check_file_exists(file_path, description):
     """Check if a file exists and report."""
@@ -17,11 +19,12 @@ def check_file_exists(file_path, description):
         print(f"✗ {description}: {file_path} (missing)")
         return False
 
+
 def check_python_syntax(file_path):
     """Check Python syntax of a file."""
     try:
-        with open(file_path, 'r') as f:
-            compile(f.read(), file_path, 'exec')
+        with open(file_path, "r") as f:
+            compile(f.read(), file_path, "exec")
         print(f"✓ Python syntax valid: {file_path}")
         return True
     except SyntaxError as e:
@@ -31,16 +34,17 @@ def check_python_syntax(file_path):
         print(f"✗ Error checking {file_path}: {e}")
         return False
 
+
 def main():
     """Main validation function."""
     print("=== Dimjournal Project Validation ===\n")
-    
+
     # Change to project root
     project_root = Path(__file__).parent.parent
     os.chdir(project_root)
-    
+
     all_good = True
-    
+
     # Check core files
     print("1. Core Files:")
     core_files = [
@@ -51,53 +55,50 @@ def main():
         ("LICENSE.txt", "License"),
         (".github/workflows/ci.yml", "CI/CD workflow"),
         ("Makefile", "Build automation"),
-        ("build-and-test.sh", "Build script")
+        ("build-and-test.sh", "Build script"),
     ]
-    
+
     for file_path, description in core_files:
         if not check_file_exists(file_path, description):
             all_good = False
-    
+
     print("\n2. Source Code:")
     source_files = [
         "src/dimjournal/__init__.py",
-        "src/dimjournal/__main__.py", 
-        "src/dimjournal/dimjournal.py"
+        "src/dimjournal/__main__.py",
+        "src/dimjournal/dimjournal.py",
     ]
-    
+
     for file_path in source_files:
         if check_file_exists(file_path, "Source file"):
             if not check_python_syntax(file_path):
                 all_good = False
         else:
             all_good = False
-    
+
     print("\n3. Test Files:")
-    test_files = [
-        "tests/test_dimjournal.py",
-        "tests/conftest.py"
-    ]
-    
+    test_files = ["tests/test_dimjournal.py", "tests/conftest.py"]
+
     for file_path in test_files:
         if Path(file_path).exists():
             if not check_python_syntax(file_path):
                 all_good = False
-    
+
     print("\n4. Scripts:")
     script_files = [
         "scripts/build.py",
         "scripts/test.py",
         "scripts/release.py",
-        "scripts/validate.py"
+        "scripts/validate.py",
     ]
-    
+
     for file_path in script_files:
         if check_file_exists(file_path, "Script file"):
             if not check_python_syntax(file_path):
                 all_good = False
         else:
             all_good = False
-    
+
     print("\n5. Git Configuration:")
     try:
         result = subprocess.run(["git", "status"], capture_output=True, text=True)
@@ -109,7 +110,7 @@ def main():
     except FileNotFoundError:
         print("✗ Git not found")
         all_good = False
-    
+
     print("\n=== Validation Summary ===")
     if all_good:
         print("✓ All validations passed!")
@@ -128,6 +129,7 @@ def main():
     else:
         print("✗ Some validations failed!")
         sys.exit(1)
+
 
 if __name__ == "__main__":
     main()

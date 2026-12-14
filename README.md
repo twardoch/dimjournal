@@ -10,27 +10,27 @@ Dimjournal is a powerful Python tool designed to create and maintain a local bac
 
 Dimjournal is a command-line and programmatic tool that interacts with the Midjourney web interface to back up your creative work. It downloads:
 
-*   **Job Metadata:** Information about your prompts, enqueue times, job IDs, etc.
-*   **Upscaled Images:** The actual PNG image files of your upscaled generations.
+- **Job Metadata:** Information about your prompts, enqueue times, job IDs, etc.
+- **Upscaled Images:** The actual PNG image files of your upscaled generations.
 
 ### Who is it For?
 
 This tool is for any Midjourney user who wants:
 
-*   A reliable local backup of their image archive.
-*   To prevent data loss in case of issues with the Midjourney service.
-*   Offline access to their generated images and associated prompts.
-*   An organized way to browse their Midjourney history locally.
+- A reliable local backup of their image archive.
+- To prevent data loss in case of issues with the Midjourney service.
+- Offline access to their generated images and associated prompts.
+- An organized way to browse their Midjourney history locally.
 
 ### Why is it Useful?
 
-*   **Automated Backups:** Set it up once, and run it periodically to keep your local archive up-to-date.
-*   **Local & Private:** Your data is stored on your own machine.
-*   **Organized Archive:** Images are saved in a clear `Year/Month/ImageFileName.png` structure.
-*   **Metadata Embedding:** Key information like the prompt, author, and creation time is embedded directly into the PNG files for easy reference with compatible image viewers.
-*   **Resumable Downloads:** Dimjournal intelligently skips already downloaded images and metadata, only fetching new or missing items.
-*   **Session Management:** Saves and reuses login session cookies to minimize the need for manual logins.
-*   **Detailed Logging:** Provides comprehensive logs for monitoring and troubleshooting.
+- **Automated Backups:** Set it up once, and run it periodically to keep your local archive up-to-date.
+- **Local & Private:** Your data is stored on your own machine.
+- **Organized Archive:** Images are saved in a clear `Year/Month/ImageFileName.png` structure.
+- **Metadata Embedding:** Key information like the prompt, author, and creation time is embedded directly into the PNG files for easy reference with compatible image viewers.
+- **Resumable Downloads:** Dimjournal intelligently skips already downloaded images and metadata, only fetching new or missing items.
+- **Session Management:** Saves and reuses login session cookies to minimize the need for manual logins.
+- **Detailed Logging:** Provides comprehensive logs for monitoring and troubleshooting.
 
 ### Disclaimer
 
@@ -38,18 +38,18 @@ This tool is for any Midjourney user who wants:
 
 ### Features
 
-*   Automated download of Midjourney job history (metadata) and upscaled images.
-*   Creation of an organized local archive (folder structure: `Year/Month/ImageFileName.png`).
-*   Embedding of prompt, author, and other metadata directly into PNG image files.
-*   Resumable operation: only downloads new or missing data on subsequent runs.
-*   Secure local cookie management to persist login sessions.
-*   Detailed logging for transparency and troubleshooting.
-*   Command-line interface (CLI) and programmatic (Python library) usage.
+- Automated download of Midjourney job history (metadata) and upscaled images.
+- Creation of an organized local archive (folder structure: `Year/Month/ImageFileName.png`).
+- Embedding of prompt, author, and other metadata directly into PNG image files.
+- Resumable operation: only downloads new or missing data on subsequent runs.
+- Secure local cookie management to persist login sessions.
+- Detailed logging for transparency and troubleshooting.
+- Command-line interface (CLI) and programmatic (Python library) usage.
 
 ### Prerequisites
 
-*   **Python:** Version 3.10 or higher.
-*   **Google Chrome:** Must be installed on your system, as `undetected_chromedriver` (a dependency) relies on it.
+- **Python:** Version 3.10 or higher.
+- **Google Chrome:** Must be installed on your system, as `undetected_chromedriver` (a dependency) relies on it.
 
 ### Installation
 
@@ -66,6 +66,7 @@ pip install dimjournal
 ```bash
 pip install git+https://github.com/twardoch/dimjournal.git
 ```
+
 After installation, you should be able to run `dimjournal` from your terminal. If not, ensure your Python scripts directory is in your system's PATH, or use `python3 -m dimjournal`.
 
 ### Usage
@@ -85,7 +86,9 @@ dimjournal
 ```bash
 dimjournal --archive_folder /path/to/your/custom_archive
 ```
+
 or on Windows:
+
 ```bash
 dimjournal --archive_folder C:\path\to\your\custom_archive
 ```
@@ -96,6 +99,7 @@ Useful for initial testing or if you only want to fetch the most recent items. E
 ```bash
 dimjournal --limit 5
 ```
+
 This will crawl the 5 most recent pages of your job history for both upscaled jobs and all jobs.
 
 #### Programmatic Usage (Python)
@@ -138,13 +142,12 @@ except Exception as e:
 
 Dimjournal employs a series of steps to back up your Midjourney data:
 
-1.  **Browser Automation:** It uses `undetected_chromedriver`, a specialized version of Selenium's ChromeDriver, to launch and control a Google Chrome browser. This allows it to mimic human interaction with the Midjourney website.
-2.  **Login & Session Management:** Saves session cookies to `cookies.pkl`; reused on subsequent runs.
-3.  **User Information:** Extracted from `<script id="__NEXT_DATA__">` on the account page; saved as `user.json`.
-4.  **Job Crawling:** GETs `https://www.midjourney.com/api/app/recent-jobs/` (two passes: `upscale` + all); stored in `jobs_upscale.json` / `jobs.json`.
-5.  **Image Download:** Browser navigates to each URL; JavaScript fetches as base64; decoded and written to disk.
-6.  **File Layout:** `ARCHIVE/YYYY/MM/YYYYMMDD-HHMM_prompt-slug_jobIDprefix.ext`; PNG metadata embedded via `pymtpng`.
-
+1. **Browser Automation:** It uses `undetected_chromedriver`, a specialized version of Selenium's ChromeDriver, to launch and control a Google Chrome browser. This allows it to mimic human interaction with the Midjourney website.
+1. **Login & Session Management:** Saves session cookies to `cookies.pkl`; reused on subsequent runs.
+1. **User Information:** Extracted from `<script id="__NEXT_DATA__">` on the account page; saved as `user.json`.
+1. **Job Crawling:** GETs `https://www.midjourney.com/api/app/recent-jobs/` (two passes: `upscale` + all); stored in `jobs_upscale.json` / `jobs.json`.
+1. **Image Download:** Browser navigates to each URL; JavaScript fetches as base64; decoded and written to disk.
+1. **File Layout:** `ARCHIVE/YYYY/MM/YYYYMMDD-HHMM_prompt-slug_jobIDprefix.ext`; PNG metadata embedded via `pymtpng`.
 
 ### Code Structure
 
@@ -160,10 +163,10 @@ tests/
 ### Contributing
 
 1. Fork the repo and create a branch.
-2. Install dev dependencies: `pip install -e ".[dev]"`
-3. Lint: `ruff check src tests` · Format: `ruff format src tests`
-4. Test: `pytest`
-5. Open a pull request with a clear description.
+1. Install dev dependencies: `pip install -e ".[dev]"`
+1. Lint: `ruff check src tests` · Format: `ruff format src tests`
+1. Test: `pytest`
+1. Open a pull request with a clear description.
 
 Code style: Python 3.10+, ruff-enforced, type hints required, `logging` for diagnostics.
 
