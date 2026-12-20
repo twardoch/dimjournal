@@ -3,12 +3,13 @@
 
 import json
 from pathlib import Path
-from subprocess import CompletedProcess
+from subprocess import CompletedProcess, TimeoutExpired
 from unittest.mock import patch
 
 import pytest
 from PIL import Image
 
+from dimjournal.archive import archive_recent
 from dimjournal.cli import main
 
 JOB = "12345678-1234-1234-1234-123456789abc"
@@ -92,3 +93,68 @@ def test_truncated_archive_is_not_skipped_or_overwritten(tmp_path):
         path.write_bytes(damaged)
         assert main(args) == 1
         assert path.read_bytes() == damaged
+
+
+def test_recent_preserves_partial_job_and_resumes(tmp_path: Path, capsys) -> None:
+    other = "12345678-1234-1234-1234-123456789def"
+    jobs = [JOB, other]
+    downloads = []
+
+    def run(site: str, cmd: str, *args: str) -> list[dict]:
+        if cmd == "history":
+            assert site == "midjourney"
+            assert args == ("--limit", "2", "--type", "image", "--status", "completed")
+            return [{"job_id": job, "type": "image", "status": "completed"} for job in jobs]
+        if cmd == "job-metadata":
+            return [META | {"job_id": args[-1]}]
+        job = args[0]
+        index = int(args[args.index("--index") + 1])
+        downloads.append((job, index))
+        if len(downloads) == 2:
+            raise TimeoutExpired(cmd, 120)
+        path = Path(args[-1]) / "candidate.png"
+        Image.new("RGB", (4, 4)).save(path)
+        return [{"job_id": job, "index": index, "file": str(path), "mime": "image/png"}]
+
+    first, second = archive_recent(2, "all", tmp_path, run)
+    assert first["job_id"] == JOB and first["error"] and len(first["files"]) == 1
+    assert second["job_id"] == other and "error" not in second and len(second["files"]) == 2
+    assert downloads == [(job, i) for job in jobs for i in (1, 2)]
+    progress = capsys.readouterr().err
+    assert "1/2" in progress and "2/2" in progress
+    resumed = archive_recent(2, "all", tmp_path, run)
+    assert len(downloads) == 5 and downloads[-1] == (JOB, 2)
+    assert [f["status"] for job in resumed for f in job["files"]] == [
+        "skipped",
+        "archived",
+        "skipped",
+        "skipped",
+    ]
+
+
+@pytest.mark.parametrize("limit", [0, -1, 101, True, 1.0])
+def test_recent_rejects_bad_limit_before_backend(tmp_path: Path, limit) -> None:
+    with pytest.raises(ValueError):
+        archive_recent(limit, "all", tmp_path, lambda *_: pytest.fail("unexpected call"))
+
+
+@pytest.mark.parametrize(
+    "bad", [{"type": "video"}, {"status": "running"}, {"job_id": "invalid"}, {"job_id": None}, {}]
+)
+def test_recent_preflights_entire_history(tmp_path: Path, bad: dict) -> None:
+    row = {"job_id": JOB, "type": "image", "status": "completed"}
+
+    def run(site: str, cmd: str, *args: str) -> list[dict]:
+        assert cmd == "history"
+        return [row, row | bad]
+
+    with pytest.raises(ValueError):
+        archive_recent(2, "all", tmp_path, run)
+    assert not list(tmp_path.iterdir())
+
+
+def test_recent_rejects_excess_history(tmp_path: Path) -> None:
+    row = {"job_id": JOB, "type": "image", "status": "completed"}
+    with pytest.raises(ValueError):
+        archive_recent(1, "all", tmp_path, lambda *_: [row, row | {"job_id": "0" * 32}])
+    assert archive_recent(100, "all", tmp_path, lambda *_: []) == []

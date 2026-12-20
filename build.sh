@@ -15,5 +15,6 @@ fi
 
 uvx ruff check src tests
 uvx ruff format --check src tests
-uv run --isolated --no-project --python "${UV_PYTHON:-3.12}" --with-editable '.[test]' python -m pytest --cov=dimjournal --cov-report=term-missing --cov-report=xml
+uvx mypy src/dimjournal
+uv run --isolated --refresh-package dimjournal --no-project --python "${UV_PYTHON:-3.12}" --with-editable '.[test]' python -m pytest --cov=dimjournal --cov-report=term-missing --cov-report=xml
 uv build

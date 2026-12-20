@@ -58,7 +58,7 @@ def liked_styles(args: argparse.Namespace) -> int:
     return int(bool(summary["failed"]))
 
 
-def dispatch(argv: list[str]) -> int:
+def command_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="dimj",
         description="Midjourney prompts, generation, jobs and liked styles.",
@@ -70,7 +70,15 @@ def dispatch(argv: list[str]) -> int:
     for name in ("parse", "expand"):
         commands.add_parser(name, help=f"{name} a prompt with Midjargon").add_argument("prompt")
     archive = commands.add_parser("archive", help="save original PNGs with embedded job metadata")
-    archive.add_argument("job", help="Midjourney job UUID")
+    selection = archive.add_mutually_exclusive_group(required=True)
+    selection.add_argument("job", nargs="?", help="Midjourney job UUID")
+    selection.add_argument(
+        "--recent", type=int, metavar="N", help="last N completed image jobs (1-100)"
+    )
+    verify = commands.add_parser(
+        "verify", help="check an archive offline and print metadata as JSON Lines"
+    )
+    verify.add_argument("root", type=Path, help="directory containing YYYY/MM folders")
     archive.add_argument("--index", default="all", choices=("1", "2", "3", "4", "all"))
     archive.add_argument(
         "-o",
@@ -123,6 +131,24 @@ def dispatch(argv: list[str]) -> int:
     }.items():
         commands.add_parser(name, help=description)
 
+    return parser
+
+
+def verify_files(root: Path) -> int:
+    from .verify import verify_archive
+
+    failed = False
+    found = False
+    for record in verify_archive(root.expanduser()):
+        found = True
+        print(json.dumps(record, ensure_ascii=False))
+        failed |= record["status"] != "ok"
+    if not found:
+        raise ValueError("No PNG files found in dated archive folders")
+    return int(failed)
+
+
+def dispatch(argv: list[str]) -> int:
     if argv and argv[0] in MJ | VEXY | {"mj"}:
         site = "vexy-midjourney" if argv[0] in VEXY else "midjourney"
         native = argv[1:] if argv[0] == "mj" else argv
@@ -132,9 +158,21 @@ def dispatch(argv: list[str]) -> int:
             [executable("autojourney"), argv[0], "--platform", "midjourney", *argv[1:]], timeout=120
         ).returncode
 
+    parser = command_parser()
     args = parser.parse_args(argv)
+    if args.command == "verify":
+        return verify_files(args.root)
     if args.command == "archive":
         from .archive import archive_job
+
+        if args.recent is not None:
+            if not 1 <= args.recent <= 100:
+                parser.error("--recent must be between 1 and 100")
+            from .archive import archive_recent
+
+            rows = archive_recent(args.recent, args.index, args.output, opencli_rows)
+            print(json.dumps(rows, indent=2))
+            return int(any("error" in row for row in rows))
 
         print(json.dumps(archive_job(args.job, args.index, args.output, opencli_rows), indent=2))
         return 0

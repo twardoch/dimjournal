@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+- Archive up to 100 recent completed image jobs with `dimj archive --recent N`.
+  Report progress and partial failures while keeping completed files.
+- Check dated archives offline with `dimj verify ROOT` and export embedded
+  job metadata as JSON Lines.
+- Require Midjargon 2.3.0 for prompt parsing and expansion fixes. Run mypy
+  and installed CLI tests against offline adapter fixtures in CI.
+
 ## [1.0.16] - 2026-12-20
 
 - Validate liked-style listings and strip private URL parameters before

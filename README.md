@@ -53,6 +53,7 @@ dimj history --type image --status completed --limit 5
 dimj download JOB_ID --index 1 --output ~/Pictures/originals
 dimj archive JOB_ID --index 1 -o ~/Pictures/archive
 dimj archive JOB_ID
+dimj archive --recent 5 --index 1 -o ~/Pictures/archive
 ```
 
 `download` keeps the original bytes and accepts native OpenCLI options.
@@ -65,6 +66,23 @@ Use `download` for video and non-PNG formats.
 Archived PNGs contain the prompt, full command, creator name
 (or Unknown), copyright, creation time and software name. Use an untouched
 original and inspect its existing metadata before sharing.
+
+Use either a job UUID or `--recent N` (1–100 completed image jobs).
+Each run reads a fresh selection, so retry a specific failure by UUID.
+Progress goes to standard error. The JSON array on standard output lists
+files and any error for each job. A failed job makes the command exit nonzero.
+
+## Check an archive offline
+
+```bash
+dimj verify ~/Pictures/archive > archive.jsonl
+```
+
+This reads `YYYY/MM/*.png` without changing files. Each line contains a
+relative path, a status and either the six metadata fields or an error.
+Keep the export private because it contains prompts and creator names.
+An empty archive, damaged PNG, missing field or symlink in the dated layout
+causes a nonzero exit. The check cannot identify absent candidates.
 
 ## Save liked styles
 

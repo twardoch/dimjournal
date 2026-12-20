@@ -20,7 +20,7 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = [
-  "midjargon>=2.2.6",
+  "midjargon>=2.3.0",
   "Pillow>=10.0.0",
 ]
 
