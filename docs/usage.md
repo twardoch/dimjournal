@@ -1,42 +1,68 @@
+---
+this_file: docs/usage.md
+---
+
 # Usage
 
-## Command-line interface
+[Install Dimjournal and the browser adapters](installation.md) first.
+
+## Download originals and archive PNGs
+
+Use the UUID from `dimj history`. The official OpenCLI adapter retrieves
+the original through your signed-in browser.
 
 ```bash
-# Use default archive folder (~/Pictures/midjourney/dimjournal)
-dimjournal
-
-# Specify a custom archive folder
-dimjournal --archive_folder /path/to/archive
-
-# Limit to N pages of job history
-dimjournal --limit 10
+dimj history --type image --status completed --limit 5
+dimj download JOB_ID --index 1 --output ~/Pictures/originals
+dimj archive JOB_ID --index 1 -o ~/Pictures/archive
+dimj archive JOB_ID
 ```
 
-## Python API
+`download` keeps the original bytes and accepts native OpenCLI options.
+`archive` saves all candidates by default, or one numbered from 1 to 4.
+It writes PNGs in `~/Pictures/Midjourney/dimjournal/YYYY/MM` by UTC date.
+Each filename includes the job UUID and candidate number. Reruns check the
+image and metadata before skipping it. Conflicting files are left untouched.
+Use `download` for video and non-PNG formats.
 
-```python
-from pathlib import Path
-from dimjournal import download
+**Privacy:** Archived PNGs contain the prompt, full command, creator name
+(or Unknown), copyright, creation time and software name. Use an untouched
+original and inspect its existing metadata before sharing.
 
-download(
-    archive_folder=Path("~/Pictures/midjourney/dimjournal").expanduser(),
-    limit=None,   # None = fetch all history
-)
+## Save liked styles
+
+```bash
+dimj sref list --limit 3
+dimj sref download --limit 3 -o ~/Pictures/liked-styles
+dimj sref download -o ~/Pictures/liked-styles
 ```
 
-## Archive layout
+Omit the limit to fetch all styles. Each style gets its own directory with
+numbered previews and a `style.json` mapping source URLs to files. Rerunning
+skips complete styles and repairs missing images. A failed download returns
+a nonzero exit status. Keep private archives outside the repository.
 
+## Work with jobs
+
+```bash
+dimj history --limit 5
+dimj status JOB_ID
+dimj download --help
+dimj quota
 ```
-archive_folder/
-├── user.json             # Midjourney user metadata
-├── jobs_upscale.json     # Upscale job metadata list
-├── cookies.pkl           # Saved session cookies
-└── 2024/
-    └── 03/
-        └── 20240315-1423_a-beautiful-landscape_ab12.png
+
+Generation and description use your signed-in account and can spend credits.
+Pass one quoted prompt to submit one job. Expansion is a separate preview.
+Use the Autojourney ID for `wait` and the Midjourney ID for `status`.
+
+```bash
+dimj generate 'a forest --ar 3:2' --idempotency-key forest-001
+dimj wait AUTOJOURNEY_ID
+dimj describe ./reference.jpg
 ```
 
-## First run
-
-The first run opens a Chrome browser window. Log in to your Midjourney account manually. After login, cookies are saved for future runs.
+AutoJourney Downloader can save newly generated media when the extension
+reports a connected downloader in `dimj targets`. Append
+`--save-dir "$HOME/Pictures/Autojourney"` to a generation command and run
+`dimj wait AUTOJOURNEY_ID --wait-download` to wait for the local files.
+Check history after a timeout before submitting again.

@@ -1,65 +1,14 @@
-# Dimjournal Improvement Plan
+---
+this_file: PLAN.md
+---
 
-> **Status (2026-07):** Packaging modernized (`hatchling` + `hatch-vcs`, legacy `setup.py`/`setup.cfg`/`tox.ini` removed), ruff + mypy clean, CI and tag-release workflows in place, MkDocs site and icon added. The syntax error and PNG-fallback bug noted below are fixed. Remaining items are the module split and feature ideas tracked in `TODO.md`.
+# Dimjournal improvement plan
 
-## Executive Summary
+Use the official OpenCLI adapter for account, history and media operations.
+Extend Vexy only for missing capabilities. Keep PNG handling local.
+The remaining proposals are tracked in TODO.md.
 
-This document outlines a comprehensive plan to improve the dimjournal project, making it more stable, elegant, maintainable, and easily deployable. The analysis has identified several critical issues and opportunities for enhancement.
-
-## Current State Analysis
-
-### Critical Issues Found
-
-1. **Syntax Error**: There is a critical syntax error in `src/dimjournal/dimjournal.py` at line 149 - an `except` statement without a corresponding `try` block.
-1. **Test Coverage**: While tests were added, they appear to have been recently simplified, possibly removing important coverage.
-1. **Error Handling**: Some error handling patterns are inconsistent throughout the codebase.
-1. **Documentation**: API documentation is referenced but not generated (pydoc-markdown in CI).
-
-### Strengths
-
-1. Modern Python packaging with pyproject.toml and setup.cfg
-1. Proper CI/CD setup with GitHub Actions
-1. Pre-commit hooks configured
-1. Decent README with examples
-1. Proper project structure (src layout)
-
-## Improvement Plan
-
-### Phase 1: Critical Fixes (Immediate)
-
-#### 1.1 Fix Syntax Error
-
-- **Issue**: Missing `try` block in `load_user_info` method
-- **Solution**: Add proper try-except block structure
-- **Impact**: Application currently cannot run due to syntax error
-
-#### 1.2 Restore Test Coverage
-
-- **Issue**: Tests were dramatically simplified in recent commit
-- **Solution**:
-  - Analyze what test coverage was lost
-  - Restore critical test cases with proper mocking
-  - Add integration tests for key workflows
-- **Impact**: Ensure code reliability and catch regressions
-
-### Phase 2: Code Quality & Architecture (Short-term)
-
-#### 2.1 Refactor Module Structure
-
-- **Current Issue**: All logic in single large file (dimjournal.py)
-- **Solution**:
-  ```
-  src/dimjournal/
-    ├── __init__.py
-    ├── __main__.py
-    ├── api.py          # MidjourneyAPI class
-    ├── crawler.py      # MidjourneyJobCrawler class
-    ├── downloader.py   # MidjourneyDownloader class
-    ├── constants.py    # Constants class
-    ├── utils.py        # Utility functions
-    └── exceptions.py   # Custom exceptions
-  ```
-- **Benefits**: Better maintainability, easier testing, clearer separation of concerns
+### Code quality
 
 #### 2.2 Implement Proper Exception Hierarchy
 
@@ -94,7 +43,7 @@ This document outlines a comprehensive plan to improve the dimjournal project, m
   - Environment variable overrides
   - CLI argument overrides
 - **Configuration options**:
-  - Browser settings (headless mode, driver path)
+  - OpenCLI profile selection
   - Timeouts and retry settings
   - Archive folder structure preferences
   - Logging configuration
@@ -102,21 +51,15 @@ This document outlines a comprehensive plan to improve the dimjournal project, m
 
 #### 3.2 Docker Support
 
-- Create Dockerfile with Chrome/Chromium pre-installed
+- Create Dockerfile with a connection to the OpenCLI bridge
 - Add docker-compose.yml for easy deployment
 - Document Docker usage
 - **Benefits**: Consistent environment, easier deployment
 
-#### 3.3 Improve CLI Interface
+#### CLI improvements
 
-- Use `click` instead of `fire` for better CLI experience
-- Add subcommands:
-  - `dimjournal download` - main functionality
-  - `dimjournal config` - manage configuration
-  - `dimjournal test-auth` - test authentication
-  - `dimjournal clean-cache` - clean cookies/cache
-- Add progress indicators and better user feedback
-- **Benefits**: Better user experience, more functionality
+- Improve progress reporting for long-running browser operations.
+- Consider configuration and authentication checks through the existing backends.
 
 ### Phase 4: Advanced Features (Long-term)
 
@@ -125,13 +68,6 @@ This document outlines a comprehensive plan to improve the dimjournal project, m
 - Implement concurrent image downloads
 - Use asyncio or threading with proper rate limiting
 - **Benefits**: Faster downloads for large archives
-
-#### 4.2 Resume Capability
-
-- Track download progress in SQLite database
-- Allow resuming interrupted downloads
-- Add verification of downloaded files
-- **Benefits**: Reliability for large archives
 
 #### 4.3 Export Formats
 
@@ -154,7 +90,7 @@ This document outlines a comprehensive plan to improve the dimjournal project, m
 #### 5.1 Comprehensive Testing
 
 - Unit tests for all modules (>80% coverage)
-- Integration tests with mocked Selenium
+- Integration tests with OpenCLI command fixtures
 - End-to-end tests with real browser (optional)
 - Property-based testing for data parsing
 
@@ -171,66 +107,3 @@ This document outlines a comprehensive plan to improve the dimjournal project, m
 - Optimize image processing pipeline
 - Add caching where appropriate
 - Benchmark different configurations
-
-## Implementation Priority
-
-1. **Critical** (Do immediately):
-
-   - Fix syntax error
-   - Basic test restoration
-
-1. **High** (Next 1-2 weeks):
-
-   - Module refactoring
-   - Exception hierarchy
-   - Configuration system basics
-
-1. **Medium** (Next month):
-
-   - Docker support
-   - CLI improvements
-   - Type hints
-
-1. **Low** (Future):
-
-   - Web interface
-   - Advanced export formats
-   - Performance optimizations
-
-## Success Metrics
-
-- **Stability**: Zero crashes in normal operation
-- **Testability**: >80% test coverage
-- **Deployability**: One-command Docker deployment
-- **Maintainability**: Clear module structure, comprehensive docs
-- **Performance**: \<5 seconds per image download
-- **Usability**: Clear error messages, intuitive CLI
-
-## Risk Mitigation
-
-1. **Midjourney API Changes**:
-
-   - Implement version detection
-   - Abstract scraping logic for easy updates
-   - Maintain fallback strategies
-
-1. **Browser Detection**:
-
-   - Keep undetected-chromedriver updated
-   - Implement multiple browser support
-   - Add user-agent rotation
-
-1. **Data Loss**:
-
-   - Implement checksums for downloads
-   - Add backup/restore functionality
-   - Never overwrite existing files
-
-## Timeline
-
-- Week 1: Critical fixes and basic refactoring
-- Week 2-3: Architecture improvements and testing
-- Week 4-5: Configuration and Docker support
-- Week 6+: Advanced features and optimizations
-
-This plan provides a roadmap to transform dimjournal from a functional script into a professional-grade tool that is reliable, maintainable, and user-friendly.

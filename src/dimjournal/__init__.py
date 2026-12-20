@@ -3,8 +3,6 @@
 
 import contextlib
 
-from .dimjournal import download
-
 try:
     from ._version import __version__
 except ImportError:
@@ -21,4 +19,4 @@ except ImportError:
         with contextlib.suppress(NameError):
             del version, PackageNotFoundError
 
-__all__ = ["__version__", "download"]
+__all__ = ["__version__"]

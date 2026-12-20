@@ -2,17 +2,6 @@
 
 ## High Priority (Next 1-2 weeks)
 
-### Code Quality
-
-- [ ] Split `request_recent_jobs()` — cognitive complexity is high; extract the response-shape validation into a helper.
-- [ ] Refactor dimjournal.py into multiple modules:
-  - [ ] Create `api.py` for MidjourneyAPI class
-  - [ ] Create `crawler.py` for MidjourneyJobCrawler class
-  - [ ] Create `downloader.py` for MidjourneyDownloader class
-  - [ ] Create `constants.py` for Constants class
-  - [ ] Create `utils.py` for utility functions
-  - [ ] Create `exceptions.py` for custom exceptions
-
 ### Error Handling
 
 - [ ] Implement custom exception hierarchy
@@ -42,13 +31,12 @@
 
 ### CLI Improvements
 
-- [ ] Replace fire with click for better CLI
-- [ ] Add subcommands (download, config, test-auth, clean-cache)
+- [ ] Add subcommands (config, test-auth)
 - [ ] Improve progress indicators and user feedback
 
 ### Deployment
 
-- [ ] Create Dockerfile with Chrome pre-installed
+- [ ] Document remote browser bridge requirements for containers
 - [ ] Add docker-compose.yml
 - [ ] Document Docker deployment process
 - [ ] Add installation script for common platforms
@@ -58,7 +46,6 @@
 ### Performance
 
 - [ ] Implement parallel image downloads
-- [ ] Add download resume capability
 - [ ] Optimize image processing pipeline
 - [ ] Add caching layer
 

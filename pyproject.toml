@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "dimjournal"
-description = "Archive utility for Midjourney"
+description = "Midjourney orchestration and archives"
 readme = "README.md"
 requires-python = ">=3.10"
 dynamic = ["version"]
@@ -20,15 +20,8 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = [
-  "beautifulsoup4>=4.12.2",
-  "fire>=0.5.0",
-  "numpy>=1.25.0",
+  "midjargon>=2.2.5",
   "Pillow>=10.0.0",
-  "pymtpng>=1.0",
-  "python-slugify>=8.0.1",
-  "selenium>=4.10.0",
-  "tqdm>=4.65.0",
-  "undetected-chromedriver>=3.5.0",
 ]
 
 [project.urls]
@@ -37,7 +30,8 @@ Source = "https://github.com/twardoch/dimjournal"
 Issues = "https://github.com/twardoch/dimjournal/issues"
 
 [project.scripts]
-dimjournal = "dimjournal.__main__:cli"
+dimj = "dimjournal.cli:main"
+dimjournal = "dimjournal.cli:main"
 
 [project.optional-dependencies]
 test = ["pytest>=8.0", "pytest-cov>=6.0", "pytest-mock>=3.12"]
@@ -84,26 +78,6 @@ indent-style = "space"
 
 [tool.mypy]
 python_version = "3.12"
-ignore_missing_imports = true
-
-[[tool.mypy.overrides]]
-module = [
-  "undetected_chromedriver",
-  "undetected_chromedriver.*",
-  "selenium",
-  "selenium.*",
-  "pymtpng",
-  "slugify",
-  "tqdm",
-  "tqdm.*",
-  "bs4",
-  "bs4.*",
-  "PIL",
-  "PIL.*",
-  "numpy",
-  "numpy.*",
-  "fire",
-]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

@@ -1,169 +1,112 @@
-# Dimjournal: Your Automated Midjourney Backup Tool
+---
+this_file: README.md
+---
 
-Dimjournal is a powerful Python tool designed to create and maintain a local backup of your Midjourney image generations. It automates the process of downloading your job history (metadata) and upscaled images, organizing them neatly on your computer.
+# Dimjournal
 
-<p align="center"><img src="docs/assets/icon.png" alt="Dimjournal: your Midjourney, on your hard drive" width="240"></p>
+Use `dimj` to parse a prompt, submit it to Midjourney, inspect jobs and
+archive [My Liked Styles](https://www.midjourney.com/explore?tab=styles_likes).
+`dimjournal` and `python -m dimjournal` run the same CLI. The old
+`--archive_folder` crawler and Python `download()` entry point have been removed.
+Existing archives remain untouched.
 
-## Part 1: User-Facing Documentation
+## Install from source
 
-### What is Dimjournal?
-
-Dimjournal is a command-line and programmatic tool that interacts with the Midjourney web interface to back up your creative work. It downloads:
-
-- **Job Metadata:** Information about your prompts, enqueue times, job IDs, etc.
-- **Upscaled Images:** The actual PNG image files of your upscaled generations.
-
-### Who is it For?
-
-This tool is for any Midjourney user who wants:
-
-- A reliable local backup of their image archive.
-- To prevent data loss in case of issues with the Midjourney service.
-- Offline access to their generated images and associated prompts.
-- An organized way to browse their Midjourney history locally.
-
-### Why is it Useful?
-
-- **Automated Backups:** Set it up once, and run it periodically to keep your local archive up-to-date.
-- **Local & Private:** Your data is stored on your own machine.
-- **Organized Archive:** Images are saved in a clear `Year/Month/ImageFileName.png` structure.
-- **Metadata Embedding:** Key information like the prompt, author, and creation time is embedded directly into the PNG files for easy reference with compatible image viewers.
-- **Resumable Downloads:** Dimjournal intelligently skips already downloaded images and metadata, only fetching new or missing items.
-- **Session Management:** Saves and reuses login session cookies to minimize the need for manual logins.
-- **Detailed Logging:** Provides comprehensive logs for monitoring and troubleshooting.
-
-### Disclaimer
-
-**Important:** The terms of use of Midjourney may disallow or restrict automation or web scraping. Using this tool may be against Midjourney's Terms of Service. You use Dimjournal at your own risk. The developers of Dimjournal are not responsible for any consequences that may arise from using this software, including but not limited to account suspension or termination.
-
-### Features
-
-- Automated download of Midjourney job history (metadata) and upscaled images.
-- Creation of an organized local archive (folder structure: `Year/Month/ImageFileName.png`).
-- Embedding of prompt, author, and other metadata directly into PNG image files.
-- Resumable operation: only downloads new or missing data on subsequent runs.
-- Secure local cookie management to persist login sessions.
-- Detailed logging for transparency and troubleshooting.
-- Command-line interface (CLI) and programmatic (Python library) usage.
-
-### Prerequisites
-
-- **Python:** Version 3.10 or higher.
-- **Google Chrome:** Must be installed on your system, as `undetected_chromedriver` (a dependency) relies on it.
-
-### Installation
-
-You can install Dimjournal using pip.
-
-**Stable Version (Recommended):**
+From the Dimjournal checkout with Midjargon next to it, run
 
 ```bash
-pip install dimjournal
+uv venv --python 3.12
+uv pip install -e . -e ../midjargon
+source .venv/bin/activate
+dimj --help
+dimj parse 'a forest --sref 123 --ar 3:2'
+dimj expand 'a {red,blue} kite'
 ```
 
-**Development Version (for the latest features and fixes):**
+The local Midjargon checkout includes fixes for repeated style references
+that are absent from 2.2.5. Parsing and expansion work offline.
+For browser commands install the corresponding backend and sign in.
+
+- **Autojourney** provides generation, description and waiting. Check
+  `dimj targets` and `dimj capabilities` with its browser extension running.
+- **OpenCLI** provides history, actions, downloads and account commands.
+  Check `dimj mj --help` for the built-in Midjourney adapter. If multiple
+  browser profiles are connected, set `OPENCLI_PROFILE` to the alias of
+  the signed-in profile. Use the English Explore interface for liked styles.
+- **Vexy** supplements OpenCLI. Install a revision of
+  [vexy-opencli-plugins](https://github.com/vexyart/vexy-opencli-plugins)
+  that lists `job-metadata`, `liked-styles` and `style-images` in
+  `opencli vexy-midjourney --help`. The invoice-only release lacks these commands.
+
+Dimj checks `~/.autojourney/bin/autojourney` and `~/.bun/bin/opencli`
+before PATH. Set `DIMJ_AUTOJOURNEY` or `DIMJ_OPENCLI` to override either
+executable.
+
+## Download originals and archive PNGs
+
+Use the UUID from `dimj history`. The official OpenCLI adapter retrieves
+the original through your signed-in browser.
 
 ```bash
-pip install git+https://github.com/twardoch/dimjournal.git
+dimj history --type image --status completed --limit 5
+dimj download JOB_ID --index 1 --output ~/Pictures/originals
+dimj archive JOB_ID --index 1 -o ~/Pictures/archive
+dimj archive JOB_ID
 ```
 
-After installation, you should be able to run `dimjournal` from your terminal. If not, ensure your Python scripts directory is in your system's PATH, or use `python3 -m dimjournal`.
+`download` keeps the original bytes and accepts native OpenCLI options.
+`archive` saves all candidates by default, or one numbered from 1 to 4.
+It writes PNGs in `~/Pictures/Midjourney/dimjournal/YYYY/MM` by UTC date.
+Each filename includes the job UUID and candidate number. Reruns check the
+image and metadata before skipping it. Conflicting files are left untouched.
+Use `download` for video and non-PNG formats.
 
-### Usage
+**Privacy:** Archived PNGs contain the prompt, full command, creator name
+(or Unknown), copyright, creation time and software name. Use an untouched
+original and inspect its existing metadata before sharing.
 
-#### Command Line Interface (CLI)
-
-The first time you run Dimjournal, it will open a Chrome browser window. You will need to manually log in to your Midjourney account. After successful login, Dimjournal will save session cookies to expedite future logins.
-
-**Basic Usage (defaults to `~/Pictures/midjourney/dimjournal` or `~/My Pictures/midjourney/dimjournal`):**
+## Save liked styles
 
 ```bash
-dimjournal
+dimj sref list --limit 3
+dimj sref download --limit 3 -o ~/Pictures/liked-styles
+dimj sref download -o ~/Pictures/liked-styles
 ```
 
-**Specify a Custom Archive Folder:**
+Omit the limit to fetch all styles. Each style gets its own directory with
+numbered previews and a `style.json` mapping source URLs to files. Rerunning
+skips complete styles and repairs missing images. A failed download returns
+a nonzero exit status. Keep private archives outside the repository.
+
+## Work with jobs
 
 ```bash
-dimjournal --archive_folder /path/to/your/custom_archive
+dimj history --limit 5
+dimj status JOB_ID
+dimj download --help
+dimj quota
 ```
 
-or on Windows:
+Generation and description use your signed-in account and can spend credits.
+Pass one quoted prompt to submit one job. Expansion is a separate preview.
+Use the Autojourney ID for `wait` and the Midjourney ID for `status`.
 
 ```bash
-dimjournal --archive_folder C:\path\to\your\custom_archive
+dimj generate 'a forest --ar 3:2' --idempotency-key forest-001
+dimj wait AUTOJOURNEY_ID
+dimj describe ./reference.jpg
 ```
 
-**Limit Number of Job Pages to Crawl:**
-Useful for initial testing or if you only want to fetch the most recent items. Each page typically contains about 50 jobs.
-
-```bash
-dimjournal --limit 5
-```
-
-This will crawl the 5 most recent pages of your job history for both upscaled jobs and all jobs.
-
-#### Programmatic Usage (Python)
-
-You can integrate Dimjournal's download functionality into your own Python scripts.
-
-```python
-import logging
-from pathlib import Path
-from dimjournal import download
-
-# It's good practice to configure logging to see Dimjournal's output
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
-)
-
-# Specify the directory where you want to store the data.
-# If None, it defaults to Pictures/midjourney/dimjournal or My Pictures/midjourney/dimjournal.
-archive_folder_path = Path("./my_midjourney_backup")
-# archive_folder_path = None # To use the default location
-
-# Specify a limit for the number of job history pages to crawl (optional).
-# Set to None or omit to crawl all available history.
-crawl_limit = 10  # Example: Crawl 10 pages of recent jobs
-
-try:
-    print(f"Starting Dimjournal backup to: {archive_folder_path.resolve() if archive_folder_path else 'default location'}")
-    download(archive_folder=archive_folder_path, limit=crawl_limit)
-    print("Dimjournal process complete.")
-except Exception as e:
-    logging.error(f"An error occurred during the Dimjournal process: {e}", exc_info=True)
-    print(f"An error occurred. Check logs for details.")
-
-```
-
-## Part 2: Technical Documentation
-
-### How it Works (Technical Overview)
-
-Dimjournal employs a series of steps to back up your Midjourney data:
-
-1. **Browser Automation:** It uses `undetected_chromedriver`, a specialized version of Selenium's ChromeDriver, to launch and control a Google Chrome browser. This allows it to mimic human interaction with the Midjourney website.
-1. **Login & Session Management:** Saves session cookies to `cookies.pkl`; reused on subsequent runs.
-1. **User Information:** Extracted from `<script id="__NEXT_DATA__">` on the account page; saved as `user.json`.
-1. **Job Crawling:** GETs `https://www.midjourney.com/api/app/recent-jobs/` (two passes: `upscale` + all); stored in `jobs_upscale.json` / `jobs.json`.
-1. **Image Download:** Browser navigates to each URL; JavaScript fetches as base64; decoded and written to disk.
-1. **File Layout:** `ARCHIVE/YYYY/MM/YYYYMMDD-HHMM_prompt-slug_jobIDprefix.ext`; PNG metadata embedded via `pymtpng`.
-
-### Code Structure
-
-```
-src/dimjournal/
-├── dimjournal.py   # Core logic: Constants, MidjourneyAPI, MidjourneyJobCrawler, MidjourneyDownloader, download()
-├── __main__.py     # CLI entry point (python-fire)
-└── __init__.py     # Package init; re-exports download()
-tests/
-└── test_dimjournal.py
-```
+AutoJourney Downloader can save newly generated media when the extension
+reports a connected downloader in `dimj targets`. Append
+`--save-dir "$HOME/Pictures/Autojourney"` to a generation command and run
+`dimj wait AUTOJOURNEY_ID --wait-download` to wait for the local files.
+Check history after a timeout before submitting again.
 
 ### Contributing
 
 1. Fork the repo and create a branch.
-1. Install dev dependencies: `pip install -e ".[dev]"`
+1. Install dev dependencies: `uv pip install -e ".[dev]"`
 1. Lint: `ruff check src tests` · Format: `ruff format src tests`
 1. Test: `pytest`
 1. Open a pull request with a clear description.

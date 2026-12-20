@@ -8,7 +8,7 @@ This guide provides comprehensive instructions for setting up the dimjournal pro
 
 - Python 3.10 or higher
 - Git
-- Google Chrome browser (required for the application)
+- For browser operations follow [the backend setup](docs/installation.md).
 
 ## Development Setup
 
@@ -245,7 +245,7 @@ Test configuration is in `pyproject.toml`:
 ### Common Issues
 
 1. **Import errors**: Ensure you've installed with `pip install -e .[dev]`
-1. **Test failures**: Check that Chrome is installed and accessible
+1. **Test failures**: Check the Python environment and installed commands
 1. **Build errors**: Ensure all dependencies are installed
 1. **Version issues**: Check that git tags are properly formatted
 

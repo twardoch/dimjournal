@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `dimj` connects Midjargon, Autojourney, OpenCLI and the Vexy Midjourney plugin.
+  Both console commands now invoke the same CLI.
+- `dimj sref list` and `dimj sref download` read My Liked Styles, save four
+  browser-fetched previews per style and resume from local metadata.
+- `dimj archive` combines native original downloads and Vexy job metadata.
+  It preserves compressed PNG data, embeds six text fields and skips verified
+  files. `dimj download` continues to provide unchanged originals.
+- Removed the Selenium driver, login and account scraping, job crawler,
+  cookie persistence and old `download()` API. Use `dimj history` and
+  `dimj archive JOB_ID` in place of the old automatic backup command.
+
 - **CI workflow:** `.github/workflows/ci.yml` with ruff lint, ruff format-check, pytest, and build jobs using `uv` and `hatchling`.
 - **Release workflow:** `.github/workflows/release.yml` triggered on `v*` tags — builds distributions, creates a GitHub release, and publishes to PyPI via Trusted Publishing (OIDC).
 - **MkDocs site:** `mkdocs.yml` with Material theme; `docs/` containing `index.md`, `installation.md`, `usage.md`, `api.md`.

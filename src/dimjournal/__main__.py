@@ -1,15 +1,7 @@
-#!/usr/bin/env python3
+# this_file: src/dimjournal/__main__.py
+"""Run the dimj CLI with python -m dimjournal."""
 
-# from pathlib import Path # Path was unused
-import fire
-
-from .dimjournal import download
-
-
-def cli():
-    fire.core.Display = lambda lines, out: print(*lines, file=out)
-    fire.Fire(download)
-
+from dimjournal.cli import main
 
 if __name__ == "__main__":
-    cli()
+    raise SystemExit(main())

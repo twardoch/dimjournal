@@ -4,9 +4,9 @@
 Validation script for dimjournal project (without dependencies)
 """
 
-import sys
 import os
 import subprocess
+import sys
 from pathlib import Path
 
 
@@ -23,7 +23,7 @@ def check_file_exists(file_path, description):
 def check_python_syntax(file_path):
     """Check Python syntax of a file."""
     try:
-        with open(file_path, "r") as f:
+        with open(file_path) as f:
             compile(f.read(), file_path, "exec")
         print(f"✓ Python syntax valid: {file_path}")
         return True
@@ -49,7 +49,6 @@ def main():
     print("1. Core Files:")
     core_files = [
         ("pyproject.toml", "Build configuration"),
-        ("setup.cfg", "Package metadata"),
         ("README.md", "Documentation"),
         ("CHANGELOG.md", "Change history"),
         ("LICENSE.txt", "License"),
@@ -66,7 +65,10 @@ def main():
     source_files = [
         "src/dimjournal/__init__.py",
         "src/dimjournal/__main__.py",
-        "src/dimjournal/dimjournal.py",
+        "src/dimjournal/cli.py",
+        "src/dimjournal/archive.py",
+        "src/dimjournal/png.py",
+        "src/dimjournal/sref.py",
     ]
 
     for file_path in source_files:
@@ -77,12 +79,11 @@ def main():
             all_good = False
 
     print("\n3. Test Files:")
-    test_files = ["tests/test_dimjournal.py", "tests/conftest.py"]
+    test_files = sorted(Path("tests").glob("test_*.py"))
 
     for file_path in test_files:
-        if Path(file_path).exists():
-            if not check_python_syntax(file_path):
-                all_good = False
+        if not check_python_syntax(file_path):
+            all_good = False
 
     print("\n4. Scripts:")
     script_files = [

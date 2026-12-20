@@ -4,11 +4,12 @@
 Build script for dimjournal project
 """
 
+import logging
+import shutil
 import subprocess
 import sys
-import logging
+from importlib.util import find_spec
 from pathlib import Path
-import shutil
 
 # Set up logging
 logging.basicConfig(level=logging.INFO, format="%(levelname)s: %(message)s")
@@ -78,9 +79,7 @@ def build_binary():
     logger.info("Building standalone binary...")
 
     # Install PyInstaller if not present
-    try:
-        import PyInstaller
-    except ImportError:
+    if find_spec("PyInstaller") is None:
         logger.info("Installing PyInstaller...")
         run_command([sys.executable, "-m", "pip", "install", "PyInstaller"])
 
@@ -93,16 +92,8 @@ def build_binary():
             "--onefile",
             "--name",
             "dimjournal",
-            "--hidden-import",
-            "dimjournal",
-            "--hidden-import",
-            "undetected_chromedriver",
-            "--hidden-import",
-            "selenium",
-            "--hidden-import",
-            "PIL",
-            "--hidden-import",
-            "pymtpng",
+            "--paths",
+            "src",
             "src/dimjournal/__main__.py",
         ]
     )
