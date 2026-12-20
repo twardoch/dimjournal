@@ -10,37 +10,38 @@ archive [My Liked Styles](https://www.midjourney.com/explore?tab=styles_likes).
 `--archive_folder` crawler and Python `download()` entry point have been removed.
 Existing archives remain untouched.
 
-## Install from source
+## Install and check
 
-From the Dimjournal checkout with Midjargon next to it, run
+Use Python 3.10 or later and [uv](https://docs.astral.sh/uv/).
 
 ```bash
-uv venv --python 3.12
-uv pip install -e . -e ../midjargon
-source .venv/bin/activate
+uv tool install dimjournal
 dimj --help
 dimj parse 'a forest --sref 123 --ar 3:2'
 dimj expand 'a {red,blue} kite'
 ```
 
-The local Midjargon checkout includes fixes for repeated style references
-that are absent from 2.2.5. Parsing and expansion work offline.
-For browser commands install the corresponding backend and sign in.
+The last two commands run offline. Expect a JSON object with a style
+reference and a list of two prompts. Try the CLI without installing it
+with `uvx --from dimjournal dimj --help`.
 
-- **Autojourney** provides generation, description and waiting. Check
-  `dimj targets` and `dimj capabilities` with its browser extension running.
-- **OpenCLI** provides history, actions, downloads and account commands.
-  Check `dimj mj --help` for the built-in Midjourney adapter. If multiple
-  browser profiles are connected, set `OPENCLI_PROFILE` to the alias of
-  the signed-in profile. Use the English Explore interface for liked styles.
-- **Vexy** supplements OpenCLI. Install a revision of
-  [vexy-opencli-plugins](https://github.com/vexyart/vexy-opencli-plugins)
-  that lists `job-metadata`, `liked-styles` and `style-images` in
-  `opencli vexy-midjourney --help`. The invoice-only release lacks these commands.
+## Connect your browser
 
-Dimj checks `~/.autojourney/bin/autojourney` and `~/.bun/bin/opencli`
-before PATH. Set `DIMJ_AUTOJOURNEY` or `DIMJ_OPENCLI` to override either
-executable.
+Install only the [backends](docs/installation.md) you need. Archives and
+liked styles require an extended Vexy plugin. The public invoice-only
+revision does not provide those commands.
+
+| Task | Requirement | Check |
+| --- | --- | --- |
+| History, status and original downloads | OpenCLI with Browser Bridge and a signed-in Midjourney tab | `dimj mj --help` |
+| PNG archives | OpenCLI and the Vexy `job-metadata` command | `opencli vexy-midjourney --help` |
+| Liked styles | OpenCLI and the Vexy `liked-styles` and `style-images` commands | `dimj sref list --limit 1` |
+| Generation, description and waiting | Autojourney and its browser extension | `dimj targets` |
+
+If multiple OpenCLI profiles are connected, run `opencli profile list` and
+set `OPENCLI_PROFILE` to the alias of the signed-in profile. The style reader
+uses the English Explore interface. See [setup and troubleshooting](docs/installation.md)
+for selecting an executable and checking the adapter version.
 
 ## Download originals and archive PNGs
 
@@ -61,7 +62,7 @@ Each filename includes the job UUID and candidate number. Reruns check the
 image and metadata before skipping it. Conflicting files are left untouched.
 Use `download` for video and non-PNG formats.
 
-**Privacy:** Archived PNGs contain the prompt, full command, creator name
+Archived PNGs contain the prompt, full command, creator name
 (or Unknown), copyright, creation time and software name. Use an untouched
 original and inspect its existing metadata before sharing.
 
@@ -97,30 +98,28 @@ dimj wait AUTOJOURNEY_ID
 dimj describe ./reference.jpg
 ```
 
-AutoJourney Downloader can save newly generated media when the extension
+Autojourney Downloader can save newly generated media when the extension
 reports a connected downloader in `dimj targets`. Append
 `--save-dir "$HOME/Pictures/Autojourney"` to a generation command and run
 `dimj wait AUTOJOURNEY_ID --wait-download` to wait for the local files.
 Check history after a timeout before submitting again.
 
-### Contributing
+## Develop and verify
 
-1. Fork the repo and create a branch.
-1. Install dev dependencies: `uv pip install -e ".[dev]"`
-1. Lint: `ruff check src tests` · Format: `ruff format src tests`
-1. Test: `pytest`
-1. Open a pull request with a clear description.
+From the repository root, create a development environment and run the offline suite.
 
-Code style: Python 3.10+, ruff-enforced, type hints required, `logging` for diagnostics.
+```bash
+uv venv --python 3.12
+source .venv/bin/activate
+uv pip install -e '.[test]'
+python -m pytest
+python -m dimjournal --help
+```
 
-### Changelog
+Use `./build.sh` for the package checks and distributions, and
+`./build.sh --docs --strict` to validate the documentation. The test suite
+uses fixtures. To verify signed-in access separately, run `dimj history --limit 1`
+and check the [archive and style examples](docs/usage.md). Keep private
+outputs outside the repository.
 
-See [CHANGELOG.md](./CHANGELOG.md).
-
-### License
-
-Apache 2.0 — see [LICENSE.txt](./LICENSE.txt).
-
-### Authors
-
-See [AUTHORS.md](./AUTHORS.md).
+[PNG metadata API](docs/api.md) · [Changelog](CHANGELOG.md) · [Authors](AUTHORS.md) · [Apache 2.0 license](LICENSE.txt)

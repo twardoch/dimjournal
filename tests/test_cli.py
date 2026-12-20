@@ -112,3 +112,48 @@ def test_backend_error(capsys):
     with patch("dimjournal.cli.subprocess.run", return_value=CompletedProcess([], 1, "")):
         assert main(["sref", "list"]) == 1
     assert "liked-styles" in capsys.readouterr().err
+
+
+def test_sref_list_only_outputs_public_metadata(capsys):
+    row = {
+        "sref": "123",
+        "images": ["https://cdn.midjourney.com/s.webp?token=private"],
+        "cookie": "private",
+        "url": "https://www.midjourney.com/styles/0_123?token=private",
+    }
+    with patch(
+        "dimjournal.cli.subprocess.run", return_value=CompletedProcess([], 0, json.dumps([row]))
+    ):
+        assert main(["sref", "list"]) == 0
+    assert json.loads(capsys.readouterr().out) == [
+        {
+            "sref": "123",
+            "images": ["https://cdn.midjourney.com/s.webp"],
+            "url": "https://www.midjourney.com/styles/0_123",
+        }
+    ]
+
+
+@pytest.mark.parametrize(
+    "row",
+    [
+        {"sref": "123", "images": []},
+        {
+            "sref": "123",
+            "images": ["https://cdn.midjourney.com/s.webp"],
+            "name": {"cookie": "private"},
+        },
+        {
+            "sref": "123",
+            "images": ["https://cdn.midjourney.com/s.webp"],
+            "url": "https://user:pass@www.midjourney.com/styles/0_123",
+        },
+        {"sref": "abc", "images": ["https://cdn.midjourney.com/image.png"]},
+    ],
+)
+def test_sref_list_rejects_bad_styles(row, capsys):
+    with patch(
+        "dimjournal.cli.subprocess.run", return_value=CompletedProcess([], 0, json.dumps([row]))
+    ):
+        assert main(["sref", "list"]) == 1
+    assert not capsys.readouterr().out

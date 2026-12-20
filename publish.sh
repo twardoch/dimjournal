@@ -28,7 +28,8 @@ if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
 fi
 
 if [[ "$(git rev-parse HEAD)" != "$(git rev-parse "origin/$BRANCH")" ]]; then
-  echo "warning: local HEAD differs from origin/$BRANCH; the release is cut from origin/$BRANCH" >&2
+  echo "error: push the intended commit to origin/$BRANCH first" >&2
+  exit 1
 fi
 
 echo "Releasing $REPO $TAG from $BRANCH"

@@ -63,3 +63,11 @@ def test_embed_metadata_preserves_original_on_failure(original: Path) -> None:
         embed_metadata(original, {"Title": "text"})
     assert original.read_bytes() == before
     assert list(original.parent.iterdir()) == [original]
+
+
+def test_rejects_appended_png(original: Path) -> None:
+    data = original.read_bytes() * 2
+    original.write_bytes(data)
+    with pytest.raises(ValueError):
+        embed_metadata(original, {"Title": "first"})
+    assert original.read_bytes() == data

@@ -31,8 +31,12 @@ def verified_png(path: Path) -> bytes:
     if not data.endswith(b"\x00\x00\x00\x00IEND\xaeB\x60\x82"):
         raise ValueError(f"Invalid PNG end marker in {path}")
     try:
-        with Image.open(BytesIO(data), formats=["PNG"]) as image:
+        stream = BytesIO(data)
+        with Image.open(stream, formats=["PNG"]) as image:
             image.verify()
+            # Pillow stops at the first IEND header, before its four-byte CRC.
+            if stream.tell() + 4 != len(data):
+                raise ValueError("Unexpected data following PNG end marker")
     except SyntaxError as exc:
         raise ValueError("Invalid PNG checksum") from exc
     return data

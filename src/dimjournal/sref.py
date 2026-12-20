@@ -18,15 +18,22 @@ _CDN = "cdn.midjourney.com"
 _MAX_BYTES = 32 * 1024 * 1024
 
 
-def _metadata(style: dict) -> dict:
+def style_metadata(style: dict) -> dict:
+    """Return the public fields shared by the style listing and archive."""
     if not isinstance(style, dict) or not re.fullmatch(r"[0-9]+", str(style.get("sref"))):
         raise ValueError("Expected a numeric sref")
     images = style.get("images")
     if not isinstance(images, list) or not images:
         raise ValueError(f"Missing preview images for sref {style['sref']}")
     record = {key: style[key] for key in ("sref", "style_id", "name", "url") if key in style}
-    if isinstance(record.get("url"), str):
-        record["url"] = urlsplit(record["url"])._replace(query="", fragment="").geturl()
+    for field in ("style_id", "name", "url"):
+        if field in record and not isinstance(record[field], str):
+            raise ValueError(f"Expected a string for {field}")
+    if "url" in record:
+        page = urlsplit(record["url"])
+        if page.scheme != "https" or page.netloc != "www.midjourney.com":
+            raise ValueError("Expected a Midjourney style URL")
+        record["url"] = page._replace(query="", fragment="").geturl()
     record["images"] = []
     for url in images:
         parts = urlsplit(url) if isinstance(url, str) else None
@@ -124,7 +131,7 @@ def download_styles(styles: list[dict], output: str | Path, fetch: Fetch) -> dic
     """Save each style separately, retaining completed styles after network failures."""
     if not isinstance(styles, list):
         raise ValueError("Expected a list of liked styles")
-    records = [_metadata(style) for style in styles]
+    records = [style_metadata(style) for style in styles]
     summary: dict = {"downloaded": 0, "skipped": 0, "failed": 0, "errors": []}
     destination = Path(output).expanduser()
     for index, (style, record) in enumerate(zip(styles, records, strict=True), 1):

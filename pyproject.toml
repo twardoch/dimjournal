@@ -20,12 +20,12 @@ classifiers = [
   "Operating System :: OS Independent",
 ]
 dependencies = [
-  "midjargon>=2.2.5",
+  "midjargon>=2.2.6",
   "Pillow>=10.0.0",
 ]
 
 [project.urls]
-Documentation = "https://twardoch.github.io/dimjournal/"
+Documentation = "https://github.com/twardoch/dimjournal#readme"
 Source = "https://github.com/twardoch/dimjournal"
 Issues = "https://github.com/twardoch/dimjournal/issues"
 

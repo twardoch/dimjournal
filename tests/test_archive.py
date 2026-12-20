@@ -60,7 +60,14 @@ def test_archive_download_and_skip(tmp_path, capsys):
 
 @pytest.mark.parametrize(
     "change",
-    [{"job_id": "wrong"}, {"mime": "image/jpeg"}, {"index": 2}, {"file": "/unrelated.png"}],
+    [
+        {"job_id": "wrong"},
+        {"mime": "image/jpeg"},
+        {"index": 2},
+        {"index": True},
+        {"index": 1.0},
+        {"file": "/unrelated.png"},
+    ],
 )
 def test_reject_mismatched_download(tmp_path, change):
     def bad(cmd, **kwargs):

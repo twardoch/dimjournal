@@ -47,11 +47,11 @@ def fetch_style(sref: str) -> dict:
 
 
 def liked_styles(args: argparse.Namespace) -> int:
-    from .sref import download_styles
+    from .sref import download_styles, style_metadata
 
     rows = style_rows("liked-styles", "--limit", str(args.limit))
     if args.operation == "list":
-        print(json.dumps(rows, indent=2, ensure_ascii=False))
+        print(json.dumps([style_metadata(row) for row in rows], indent=2, ensure_ascii=False))
         return 0
     summary = download_styles(rows, args.output.expanduser(), fetch_style)
     print(json.dumps(summary, indent=2, ensure_ascii=False))

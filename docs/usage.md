@@ -25,7 +25,7 @@ Each filename includes the job UUID and candidate number. Reruns check the
 image and metadata before skipping it. Conflicting files are left untouched.
 Use `download` for video and non-PNG formats.
 
-**Privacy:** Archived PNGs contain the prompt, full command, creator name
+Archived PNGs contain the prompt, full command, creator name
 (or Unknown), copyright, creation time and software name. Use an untouched
 original and inspect its existing metadata before sharing.
 
@@ -61,7 +61,7 @@ dimj wait AUTOJOURNEY_ID
 dimj describe ./reference.jpg
 ```
 
-AutoJourney Downloader can save newly generated media when the extension
+Autojourney Downloader can save newly generated media when the extension
 reports a connected downloader in `dimj targets`. Append
 `--save-dir "$HOME/Pictures/Autojourney"` to a generation command and run
 `dimj wait AUTOJOURNEY_ID --wait-download` to wait for the local files.

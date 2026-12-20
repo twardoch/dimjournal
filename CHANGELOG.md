@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.0.16] - 2026-12-20
+
+- Validate liked-style listings and strip private URL parameters before
+  printing metadata. Reject incorrect candidate indices and malformed PNGs.
+- Consolidated setup and troubleshooting in the README and installation guide.
+  Removed the old parallel build and release scripts.
+- Require Midjargon 2.2.6 for repeated style references. Test on Python
+  3.10 through 3.12 with the same build command locally and in CI.
+
+## [1.0.15] - 2026-12-20
+
 ### Added
 
 - `dimj` connects Midjargon, Autojourney, OpenCLI and the Vexy Midjourney plugin.
@@ -19,6 +30,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Removed the Selenium driver, login and account scraping, job crawler,
   cookie persistence and old `download()` API. Use `dimj history` and
   `dimj archive JOB_ID` in place of the old automatic backup command.
+
+- Live checks covered four archived candidates with six PNG fields each,
+  identical compressed image data for the first candidate and repeat runs
+  that skipped completed images. Three liked styles yielded 12 WebP previews.
+
+## Earlier maintenance
 
 - **CI workflow:** `.github/workflows/ci.yml` with ruff lint, ruff format-check, pytest, and build jobs using `uv` and `hatchling`.
 - **Release workflow:** `.github/workflows/release.yml` triggered on `v*` tags — builds distributions, creates a GitHub release, and publishes to PyPI via Trusted Publishing (OIDC).
@@ -83,11 +100,3 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Refined logging messages to be more informative.
 - **`src/dimjournal/__init__.py`:** Simplified `importlib.metadata` import for Python 3.10+ and set `dist_name` explicitly to `dimjournal`.
 - Default archive path in `download()` function now uses a base `midjourney` folder under user's Pictures, then `dimjournal` (e.g., `~/Pictures/midjourney/dimjournal`).
-
-### Deprecated
-
-### Removed
-
-### Fixed
-
-### Security

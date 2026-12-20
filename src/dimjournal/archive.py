@@ -55,7 +55,8 @@ def _download(run: Callable, job: str, index: int, path: Path, fields: dict[str,
         )
         if (
             row.get("job_id") != job
-            or row.get("index") != index
+            or type(row.get("index")) is not int
+            or row["index"] != index
             or row.get("mime") != "image/png"
             or not isinstance(row.get("file"), str)
         ):
