@@ -204,7 +204,7 @@ def test_flat_when_response_invalid_then_no_partial_pair(tmp_path: Path, fetch: 
     assert not list(tmp_path.iterdir())
 
 
-@pytest.mark.parametrize("existing", ["123.png", "123.json"])
+@pytest.mark.parametrize("existing", ["123.png", "123.jpg", "123.json"])
 def test_flat_when_files_unowned_then_preserve(tmp_path: Path, fetch: Mock, existing: str) -> None:
     personal = tmp_path / existing
     personal.write_text('{"sref": "999"}' if existing.endswith("json") else "personal")
@@ -230,4 +230,18 @@ def test_flat_when_image_symlink_then_fail(tmp_path: Path, fetch: Mock) -> None:
     (tmp_path / "123.png").symlink_to(tmp_path / "missing")
     assert download_styles([STYLE], tmp_path, fetch, flat=True)["failed"] == 1
     assert (tmp_path / "123.png").is_symlink()
+    fetch.assert_not_called()
+
+
+def test_flat_when_sample_converted_then_adopt_without_download(
+    tmp_path: Path, fetch: Mock
+) -> None:
+    (tmp_path / "123.json").write_text(
+        json.dumps({"sref": "123", "images": [URL], "file": "123.webp"})
+    )
+    (tmp_path / "123.jpg").write_bytes(_preview("JPEG"))
+    for _ in range(2):
+        assert download_styles([STYLE], tmp_path, fetch, flat=True)["skipped"] == 1
+    assert json.loads((tmp_path / "123.json").read_text())["file"] == "123.jpg"
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["123.jpg", "123.json"]
     fetch.assert_not_called()

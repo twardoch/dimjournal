@@ -97,7 +97,8 @@ unless you pass `-o`. Each style becomes `SREF.webp`, the grid sample, beside
 `SREF.json`. The JSON holds the style ID, page URL, preview
 URLs and the image filename. With `--folders`, each style gets its own directory
 with four numbered previews and a `style.json` mapping source URLs to files.
-Rerunning skips complete styles and repairs missing or damaged images. Existing
+Rerunning skips complete styles and repairs missing or damaged images. If you
+converted a sample, for example to `SREF.jpg`, dimj keeps it and updates the JSON. Existing
 files that dimj did not write are left untouched. A failed download returns
 a nonzero exit status. Keep private archives outside the repository.
 

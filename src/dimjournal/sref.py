@@ -16,6 +16,8 @@ from PIL import Image
 Fetch = Callable[[str], dict]
 _CDN = "cdn.midjourney.com"
 _MAX_BYTES = 32 * 1024 * 1024
+_SAMPLE_TYPES = ("png", "jpg", "jpeg", "webp")
+_EXTENSIONS = "(png|jpe?g|webp)"
 
 
 def style_metadata(style: dict) -> dict:
@@ -142,11 +144,14 @@ def _sample(style: dict, record: dict, output: Path, fetch: Fetch) -> str:
     if metadata.exists():
         saved = json.loads(metadata.read_text(encoding="utf-8"))
         name = saved.pop("file", None) if isinstance(saved, dict) else None
-        if saved != record or not re.fullmatch(rf"{sref}\.(png|jpeg|webp)", str(name)):
+        if saved != record or not re.fullmatch(rf"{sref}\.{_EXTENSIONS}", str(name)):
             raise OSError("Conflicting style metadata")
         if _intact(output / str(name)):
             return "skipped"
-    elif any((output / f"{sref}.{ext}").exists() for ext in ("png", "jpeg", "webp")):
+        if converted := _converted(output, sref, str(name)):
+            _write_json(metadata, record | {"file": converted})
+            return "skipped"
+    elif any((output / f"{sref}.{ext}").exists() for ext in _SAMPLE_TYPES):
         raise OSError("Unrecognized style image")
     sample = _previews(style, fetch)[0]
     output.mkdir(parents=True, exist_ok=True)
@@ -157,10 +162,23 @@ def _sample(style: dict, record: dict, output: Path, fetch: Fetch) -> str:
             raise ValueError("Repair would replace an unowned image")
         (stage / saved_name).replace(output / saved_name)
         if name is None:
-            body = json.dumps(record | {"file": saved_name}, indent=2) + "\n"
-            (stage / metadata.name).write_text(body, encoding="utf-8")
-            (stage / metadata.name).replace(metadata)
+            _write_json(metadata, record | {"file": saved_name})
     return "downloaded"
+
+
+def _converted(output: Path, sref: str, recorded: str) -> str | None:
+    """Return an intact SREF image in another format, e.g. a JPEG converted from the WebP."""
+    for ext in _SAMPLE_TYPES:
+        if f"{sref}.{ext}" != recorded and _intact(output / f"{sref}.{ext}"):
+            return f"{sref}.{ext}"
+    return None
+
+
+def _write_json(path: Path, record: dict) -> None:
+    with TemporaryDirectory(dir=path.parent) as temp:
+        staged = Path(temp) / path.name
+        staged.write_text(json.dumps(record, indent=2) + "\n", encoding="utf-8")
+        staged.replace(path)
 
 
 def download_styles(

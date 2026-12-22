@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.1] - 2026-12-22
+
+- `dimj sref download` keeps a style sample you converted to another format, such
+  as `SREF.jpg`, points `SREF.json` at it and skips the download, instead of
+  fetching the WebP again beside it.
+
 ## [1.2.0] - 2026-12-22
 
 - `dimj sref download` now saves one grid sample per liked style as
