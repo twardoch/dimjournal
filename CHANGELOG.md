@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-22
+
+- `dimj sref download` now saves one grid sample per liked style as
+  `SREF.webp` with a `SREF.json` metadata file, in `~/Pictures/Midjourney/fav-styles`
+  by default. It skips complete pairs, repairs damaged images and preserves files
+  it did not write. Pass `--folders` for the previous four-preview `SREF/`
+  folders, and `-o liked-styles` for the previous destination.
+
 ## [1.1.0] - 2026-12-20
 
 - Archive up to 100 recent completed image jobs with `dimj archive --recent N`.

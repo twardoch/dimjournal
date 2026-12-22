@@ -53,7 +53,7 @@ def liked_styles(args: argparse.Namespace) -> int:
     if args.operation == "list":
         print(json.dumps([style_metadata(row) for row in rows], indent=2, ensure_ascii=False))
         return 0
-    summary = download_styles(rows, args.output.expanduser(), fetch_style)
+    summary = download_styles(rows, args.output.expanduser(), fetch_style, flat=not args.folders)
     print(json.dumps(summary, indent=2, ensure_ascii=False))
     return int(bool(summary["failed"]))
 
@@ -97,8 +97,13 @@ def command_parser() -> argparse.ArgumentParser:
                 "-o",
                 "--output",
                 type=Path,
-                default=Path("liked-styles"),
-                help="destination (default: liked-styles)",
+                default=Path("~/Pictures/Midjourney/fav-styles"),
+                help="destination (default: %(default)s)",
+            )
+            op.add_argument(
+                "--folders",
+                action="store_true",
+                help="save SREF/ folders with all four previews instead of SREF.webp and SREF.json",
             )
 
     for name, argument in (("generate", "prompt"), ("describe", "image"), ("wait", "job_ids")):

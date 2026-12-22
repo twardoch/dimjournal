@@ -173,3 +173,61 @@ def test_missing_preview_preserves_later_styles(tmp_path: Path, fetch: Mock) -> 
     assert result["failed"] == result["downloaded"] == 1
     assert not (tmp_path / "456").exists()
     assert (tmp_path / "123/style.json").exists()
+
+
+def test_flat_when_repeated_then_sample_and_metadata_named_by_sref(
+    tmp_path: Path, fetch: Mock
+) -> None:
+    style = STYLE | {"images": [URL, URL + ".other"]}
+    fetch.return_value = {
+        **style,
+        "image_data": [base64.b64encode(_preview("WEBP")).decode(), "unused"],
+    }
+    assert download_styles([style], tmp_path, fetch, flat=True)["downloaded"] == 1
+    assert sorted(p.name for p in tmp_path.iterdir()) == ["123.json", "123.webp"]
+    record = json.loads((tmp_path / "123.json").read_text())
+    assert record == {"sref": "123", "images": [URL, URL + ".other"], "file": "123.webp"}
+    assert (tmp_path / "123.webp").read_bytes() == _preview("WEBP")
+    stamp = (tmp_path / "123.json").stat().st_mtime_ns
+    assert download_styles([style], tmp_path, fetch, flat=True)["skipped"] == 1
+    assert (tmp_path / "123.json").stat().st_mtime_ns == stamp
+    (tmp_path / "123.webp").write_bytes(b"truncated")
+    assert download_styles([style], tmp_path, fetch, flat=True)["downloaded"] == 1
+    assert (tmp_path / "123.webp").read_bytes() == _preview("WEBP")
+    assert (tmp_path / "123.json").stat().st_mtime_ns == stamp
+    assert fetch.call_count == 2
+
+
+def test_flat_when_response_invalid_then_no_partial_pair(tmp_path: Path, fetch: Mock) -> None:
+    fetch.return_value["image_data"] = [base64.b64encode(b"<html>Sign in").decode()]
+    assert download_styles([STYLE], tmp_path, fetch, flat=True)["failed"] == 1
+    assert not list(tmp_path.iterdir())
+
+
+@pytest.mark.parametrize("existing", ["123.png", "123.json"])
+def test_flat_when_files_unowned_then_preserve(tmp_path: Path, fetch: Mock, existing: str) -> None:
+    personal = tmp_path / existing
+    personal.write_text('{"sref": "999"}' if existing.endswith("json") else "personal")
+    before = personal.read_bytes()
+    assert download_styles([STYLE], tmp_path, fetch, flat=True)["failed"] == 1
+    assert personal.read_bytes() == before
+    assert sorted(p.name for p in tmp_path.iterdir()) == [existing]
+    fetch.assert_not_called()
+
+
+def test_flat_when_repair_format_differs_then_keep_metadata(tmp_path: Path, fetch: Mock) -> None:
+    manifest = json.dumps({"sref": "123", "images": [URL], "file": "123.webp"})
+    (tmp_path / "123.json").write_text(manifest)
+    assert download_styles([STYLE], tmp_path, fetch, flat=True)["failed"] == 1
+    assert not (tmp_path / "123.png").exists()
+    assert (tmp_path / "123.json").read_text() == manifest
+
+
+def test_flat_when_image_symlink_then_fail(tmp_path: Path, fetch: Mock) -> None:
+    (tmp_path / "123.json").write_text(
+        json.dumps({"sref": "123", "images": [URL], "file": "123.png"})
+    )
+    (tmp_path / "123.png").symlink_to(tmp_path / "missing")
+    assert download_styles([STYLE], tmp_path, fetch, flat=True)["failed"] == 1
+    assert (tmp_path / "123.png").is_symlink()
+    fetch.assert_not_called()

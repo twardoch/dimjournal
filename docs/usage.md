@@ -51,13 +51,17 @@ causes a nonzero exit. The check cannot identify absent candidates.
 
 ```bash
 dimj sref list --limit 3
-dimj sref download --limit 3 -o ~/Pictures/liked-styles
-dimj sref download -o ~/Pictures/liked-styles
+dimj sref download
+dimj sref download --folders --limit 3 -o ~/Pictures/liked-styles
 ```
 
-Omit the limit to fetch all styles. Each style gets its own directory with
-numbered previews and a `style.json` mapping source URLs to files. Rerunning
-skips complete styles and repairs missing images. A failed download returns
+Omit the limit to fetch all styles. Files go to `~/Pictures/Midjourney/fav-styles`
+unless you pass `-o`. Each style becomes `SREF.webp`, the grid sample, beside
+`SREF.json`. The JSON holds the style ID, page URL, preview
+URLs and the image filename. With `--folders`, each style gets its own directory
+with four numbered previews and a `style.json` mapping source URLs to files.
+Rerunning skips complete styles and repairs missing or damaged images. Existing
+files that dimj did not write are left untouched. A failed download returns
 a nonzero exit status. Keep private archives outside the repository.
 
 ## Work with jobs

@@ -2,12 +2,13 @@
 """Exercise dimj without submitting jobs."""
 
 import json
+from pathlib import Path
 from subprocess import CompletedProcess
 from unittest.mock import patch
 
 import pytest
 
-from dimjournal.cli import fetch_style, main
+from dimjournal.cli import command_parser, fetch_style, main
 
 
 def test_parse_and_expand(capsys):
@@ -49,7 +50,7 @@ def test_sref_download(tmp_path):
         ) as run,
         patch("dimjournal.sref.download_styles", return_value={"failed": 1}) as save,
     ):
-        assert main(["sref", "download", "--limit", "1", "-o", str(tmp_path)]) == 1
+        assert main(["sref", "download", "--limit", "1", "-o", str(tmp_path), "--folders"]) == 1
         assert run.call_args.args[0][1:] == [
             "vexy-midjourney",
             "liked-styles",
@@ -58,7 +59,13 @@ def test_sref_download(tmp_path):
             "-f",
             "json",
         ]
-        save.assert_called_once_with(rows, tmp_path, fetch_style)
+        save.assert_called_once_with(rows, tmp_path, fetch_style, flat=False)
+
+
+def test_sref_download_when_no_output_then_fav_styles_folder():
+    args = command_parser().parse_args(["sref", "download"])
+    assert args.output.expanduser() == Path.home() / "Pictures/Midjourney/fav-styles"
+    assert args.folders is False
 
 
 @pytest.mark.parametrize("data", ["bad", '{"error":"login"}'])
